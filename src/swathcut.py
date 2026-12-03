@@ -44,6 +44,7 @@ HOW_TO = """1. Press Add... and pick one or more .nc files:
 Preview shows any channel or field of the selected file: pick it in
 "Preview channel" (the list is filled at the first preview).
 Roll the mouse wheel over the map to zoom in and out around the cursor.
+The Save button of the map's toolbar writes the view as PNG, PDF, SVG...
 
 Output: 3 header lines (time, orbit, equator crossing), a
 #lat #lon #channel... line, then "lat lon value..." rows
@@ -269,6 +270,11 @@ class ConverterApp(tk.Tk):
         fig = Figure(figsize=(9, 5), dpi=100)
         ax = fig.add_subplot()
         sc = ax.scatter(lon[ok], lat[ok], c=tb[ok], s=1, cmap="jet", rasterized=True)
+        try:
+            coast = np.load(resource("coastline.npy"))
+            ax.plot(coast[:, 0], coast[:, 1], color="k", lw=0.6)
+        except OSError:
+            pass  # no coastline file: map without coasts
         title, units = titles.get(self.channel.get(), (self.channel.get(), ""))
         fig.colorbar(sc, ax=ax, label=units)
         ax.set_xlim(-180, 180)
